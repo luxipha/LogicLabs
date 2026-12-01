@@ -1,0 +1,15 @@
+let score = 0
+let attemp = 0
+let move_delay = 0
+let sprite: game.LedSprite = null
+let sprite2: game.LedSprite = null
+score = 0
+attemp = 5
+move_delay = 150
+sprite = game.createSprite(0, 2)
+sprite2 = game.createSprite(2, 2)
+basic.forever(function () {
+    sprite.move(1)
+    sprite.ifOnEdgeBounce()
+    basic.pause(move_delay)
+})

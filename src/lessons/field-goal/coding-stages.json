@@ -1,0 +1,131 @@
+{
+  "title": "Field Goal: Five-kick challenge",
+  "classIds": [
+    "BrickX"
+  ],
+  "renderer": "https://makecode.microbit.org/",
+  "extension": "nezhaV2=github:elecfreaks/pxt-nezha2#v1.2.6",
+  "reference": {
+    "source": "The user-supplied six levels in this conversation; Field Goal.pdf pages 52–54 supply the original sprite and motor example.",
+    "changes": [
+      "Follow the supplied six-level sequence, including the second forever loop in Level 6.",
+      "Preserve score, attemp, move_delay, coordinates, timings, M1 direction and speed."
+    ],
+    "extensionSource": "https://github.com/elecfreaks/pxt-nezha2/blob/v1.2.6/main.ts"
+  },
+  "stages": [
+    {
+      "title": "Set up the memory boxes",
+      "concept": "Variables remember numbers for your game.",
+      "adds": "Create score, attemp and move_delay. Set their starting values in on start.",
+      "predict": "Will storing numbers light any LEDs?",
+      "steps": [
+        "In Variables, make score, attemp and move_delay. Keep the spelling attemp throughout.",
+        "Inside on start, set score to 0: no goals yet.",
+        "Set attemp to 5: five kicks. Set move_delay to 150: the wait between ball steps, in milliseconds."
+      ],
+      "run": "Run the program. In the simulator, inspect the variables; a blank LED screen is expected.",
+      "observe": [
+        "score starts at 0 and attemp at 5.",
+        "move_delay starts at 150 ms. No sprites exist yet."
+      ],
+      "question": "Which memory box will count your kicks?",
+      "code": "let score = 0\nlet attemp = 0\nlet move_delay = 0\nscore = 0\nattemp = 5\nmove_delay = 150"
+    },
+    {
+      "title": "Put the ball and goal on screen",
+      "concept": "A sprite is one glowing dot. Coordinates decide its position.",
+      "adds": "Keep Level 1. Add two sprite variables in on start using Advanced → Game.",
+      "predict": "Where will dots at (0,2) and (2,2) appear?",
+      "steps": [
+        "Keep the three starting numbers from Level 1.",
+        "Create a variable named sprite. Set sprite to create sprite at x 0, y 2. This is the ball.",
+        "Create sprite2. Set sprite2 to create sprite at x 2, y 2. This is the goal. Add both below the number blocks in on start."
+      ],
+      "run": "Restart or download. Count rows and columns from 0, starting at the top-left corner.",
+      "observe": [
+        "Two dots sit on the middle row.",
+        "The ball is left of the goal. Neither moves yet."
+      ],
+      "question": "Why do both sprites use y = 2?",
+      "code": "let score = 0\nlet attemp = 0\nlet move_delay = 0\nlet sprite: game.LedSprite = null\nlet sprite2: game.LedSprite = null\nscore = 0\nattemp = 5\nmove_delay = 150\nsprite = game.createSprite(0, 2)\nsprite2 = game.createSprite(2, 2)"
+    },
+    {
+      "title": "Make the ball bounce",
+      "concept": "A forever loop repeats movement with a pause between steps.",
+      "adds": "Keep on start. Add move by 1, edge bounce and pause move_delay inside forever.",
+      "predict": "What will happen at the right edge?",
+      "steps": [
+        "Add a forever loop. Keep all your on start blocks.",
+        "Inside forever, add sprite move by 1, then sprite if on edge, bounce.",
+        "Add pause (ms) and put the move_delay variable into its number slot. Keep this order."
+      ],
+      "run": "Restart. Watch several trips across the row. The target stays at (2,2).",
+      "observe": [
+        "The ball travels left and right.",
+        "A 150 ms pause spaces each step."
+      ],
+      "question": "What would a shorter pause change?",
+      "code": "let score = 0\nlet attemp = 0\nlet move_delay = 0\nlet sprite: game.LedSprite = null\nlet sprite2: game.LedSprite = null\nscore = 0\nattemp = 5\nmove_delay = 150\nsprite = game.createSprite(0, 2)\nsprite2 = game.createSprite(2, 2)\nbasic.forever(function () {\n    sprite.move(1)\n    sprite.ifOnEdgeBounce()\n    basic.pause(move_delay)\n})"
+    },
+    {
+      "title": "Kick and trigger the Nezha motor",
+      "concept": "A condition checks whether the ball touches the goal when you press A.",
+      "adds": "Add Button A, an overlap if/else, feedback and the Nezha2 timed motor block.",
+      "predict": "Should M1 run if the dots do not overlap?",
+      "steps": [
+        "Add Nezha2 from Extensions: github:elecfreaks/pxt-nezha2#v1.2.6. Connect the kicker motor to M1.",
+        "Add on button A pressed from Input. Put an if ... then ... else block inside it.",
+        "In the condition, put is sprite touching sprite2.",
+        "Inside then: show icon ✔, pause (ms) 1000, set M1 at 100% to run clockwise 1 second, then change score by 1.",
+        "Inside else: show icon ✖. Keep the on start and forever blocks from Level 3."
+      ],
+      "run": "Run the program and try Button A both when the dots overlap and when they are apart.",
+      "observe": [
+        "An overlap selects the checkmark and M1 branch.",
+        "A miss selects the X branch without running M1."
+      ],
+      "question": "Which condition decides whether M1 runs?",
+      "code": "let score = 0\nlet attemp = 0\nlet move_delay = 0\nlet sprite: game.LedSprite = null\nlet sprite2: game.LedSprite = null\nscore = 0\nattemp = 5\nmove_delay = 150\nsprite = game.createSprite(0, 2)\nsprite2 = game.createSprite(2, 2)\nbasic.forever(function () {\n    sprite.move(1)\n    sprite.ifOnEdgeBounce()\n    basic.pause(move_delay)\n})\ninput.onButtonPressed(Button.A, function () {\n    if (sprite.isTouching(sprite2)) {\n        basic.showIcon(IconNames.Yes)\n        basic.pause(1000)\n        nezhaV2.move(nezhaV2.MotorPostion.M1, 100, nezhaV2.MovementDirection.CW, 1, nezhaV2.SportsMode.Second)\n        score += 1\n    } else {\n        basic.showIcon(IconNames.No)\n    }\n})"
+    },
+    {
+      "title": "Speed up and count attempts",
+      "concept": "Each Button A press uses one attempt. Goals shorten the movement pause.",
+      "adds": "Speed up after a goal, cap the speed, and subtract one attempt after either outcome.",
+      "predict": "Does a miss use up an attempt too?",
+      "steps": [
+        "Keep Level 4. Inside then, immediately after change score by 1, add change move_delay by -15.",
+        "Below that, add if move_delay < 50 then set move_delay to 50.",
+        "At the bottom of on button A pressed, outside the big if/else, add change attemp by -1. It runs after a hit or a miss."
+      ],
+      "run": "Restart and take five kicks. Inspect attemp and move_delay. The game-over display is added in Level 6.",
+      "observe": [
+        "Every Button A press reduces attemp by 1.",
+        "Only a goal reduces move_delay by 15 ms.",
+        "This level has no game-over check yet."
+      ],
+      "question": "After five goals, is the delay 75 or 50 ms?",
+      "note": "Five goals take 150 ms down to 75 ms. The 50 ms floor is a protective rule for a longer game; it is not reached in these five kicks.",
+      "code": "let score = 0\nlet attemp = 0\nlet move_delay = 0\nlet sprite: game.LedSprite = null\nlet sprite2: game.LedSprite = null\nscore = 0\nattemp = 5\nmove_delay = 150\nsprite = game.createSprite(0, 2)\nsprite2 = game.createSprite(2, 2)\nbasic.forever(function () {\n    sprite.move(1)\n    sprite.ifOnEdgeBounce()\n    basic.pause(move_delay)\n})\ninput.onButtonPressed(Button.A, function () {\n    if (sprite.isTouching(sprite2)) {\n        basic.showIcon(IconNames.Yes)\n        basic.pause(1000)\n        nezhaV2.move(nezhaV2.MotorPostion.M1, 100, nezhaV2.MovementDirection.CW, 1, nezhaV2.SportsMode.Second)\n        score += 1\n        move_delay += -15\n        if (move_delay < 50) {\n            move_delay = 50\n        }\n    } else {\n        basic.showIcon(IconNames.No)\n    }\n    attemp += -1\n})"
+    },
+    {
+      "title": "Show game over and the score",
+      "concept": "A second forever loop checks the attempts remaining and displays the score.",
+      "adds": "Keep the earlier program. Add a second forever loop with if attemp ≤ 0.",
+      "predict": "Should the last kick count before the score appears?",
+      "steps": [
+        "Add a new forever loop. Keep the movement forever loop and Button A unchanged.",
+        "Inside the new forever, add if attemp ≤ 0 then.",
+        "Inside then, add delete sprite, delete sprite2, show string \"Game over\", then show number score, in that order."
+      ],
+      "run": "Restart and use five kicks. Watch the game-over message and final score. Reset the micro:bit to start again.",
+      "observe": [
+        "At attemp ≤ 0, the ending deletes both sprites.",
+        "The ending shows Game over, then the score.",
+        "The second forever repeats the ending while attemp ≤ 0."
+      ],
+      "question": "Why is the ending placed inside the attempts check?",
+      "code": "let score = 0\nlet attemp = 0\nlet move_delay = 0\nlet sprite: game.LedSprite = null\nlet sprite2: game.LedSprite = null\nscore = 0\nattemp = 5\nmove_delay = 150\nsprite = game.createSprite(0, 2)\nsprite2 = game.createSprite(2, 2)\nbasic.forever(function () {\n    sprite.move(1)\n    sprite.ifOnEdgeBounce()\n    basic.pause(move_delay)\n})\ninput.onButtonPressed(Button.A, function () {\n    if (sprite.isTouching(sprite2)) {\n        basic.showIcon(IconNames.Yes)\n        basic.pause(1000)\n        nezhaV2.move(nezhaV2.MotorPostion.M1, 100, nezhaV2.MovementDirection.CW, 1, nezhaV2.SportsMode.Second)\n        score += 1\n        move_delay += -15\n        if (move_delay < 50) {\n            move_delay = 50\n        }\n    } else {\n        basic.showIcon(IconNames.No)\n    }\n    attemp += -1\n})\nbasic.forever(function () {\n    if (attemp <= 0) {\n        sprite.delete()\n        sprite2.delete()\n        basic.showString(\"Game over\")\n        basic.showNumber(score)\n    }\n})"
+    }
+  ]
+}

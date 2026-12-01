@@ -36,6 +36,15 @@ for (let step = 1; step <= 7; step++) {
     await fs.copyFile(path.join(root, 'src/assets/earth_quake/code', `${prefix}${step}.png`), path.join(assetsDir, 'earthquake-code', `${prefix}${step}.png`));
   }
 }
+// Field Goal: cached official MakeCode programs using the pinned Nezha2 extension.
+const fieldGoalStages = JSON.parse(await fs.readFile(path.join(root, 'src/lessons/field-goal/coding-stages.json'), 'utf8'));
+await fs.mkdir(path.join(assetsDir, 'field-goal-code'), {recursive: true});
+for (let step = 1; step <= fieldGoalStages.stages.length; step++) {
+  const stacks = ['full', 'start', ...(step >= 3 ? ['forever'] : []), ...(step >= 4 ? ['button'] : []), ...(step === 6 ? ['ending'] : [])];
+  for (const stack of stacks) {
+    await fs.copyFile(path.join(root, 'src/assets/field-goal/code/rendered', `${stack}-${step}.png`), path.join(assetsDir, 'field-goal-code', `${stack}-${step}.png`));
+  }
+}
 // Microbit Earth Quake Alert: cached, authentic MakeCode teaching cards.
 const alertStages = JSON.parse(await fs.readFile(path.join(root, 'src/lessons/earth-quake-alert/coding-stages.json'), 'utf8'));
 // Dragster: cached authentic Bricks4Kidz + NeoPixel progressive cards.
